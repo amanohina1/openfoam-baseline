@@ -1,0 +1,15 @@
+# macOS metadata and local disk images
+.DS_Store
+._*
+.fseventsd/
+*.sparseimage
+*.sparsebundle/
+
+# OpenFOAM build artifacts
+*.o
+*.a
+*.so
+*.dylib
+*.dep
+lnInclude/
+platforms/
