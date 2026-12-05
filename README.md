@@ -24,23 +24,23 @@
 
 ## 2. 可修改范围
 
-只允许改 **`$FOAM_SRC/OpenFOAM/matrices/`** 下的实现文件 —— 也就是线性求解器这一层：
+只允许改仓库根目录下 **`OpenFOAM-v2606/src/OpenFOAM/matrices/`** 中的实现文件，也就是线性求解器这一层。
 
-- `lduMatrix`：矩阵组装、`Amul`/`Tmul`（稀疏矩阵-向量乘）、地址映射
-- `lduMatrix/solvers`：GAMG、PCG、PBiCGStab、smoothSolver 等
-- `preconditioners`、`smoothers`
-- `schemes`、`tolerances`、`LduMatrix` 等
+- `OpenFOAM-v2606/src/OpenFOAM/matrices/LduMatrix/` 涵盖矩阵组装、`Amul`/`Tmul`（稀疏矩阵-向量乘）和地址映射。
+- `OpenFOAM-v2606/src/OpenFOAM/matrices/LduMatrix/Solvers/` 包含 GAMG、PCG、PBiCGStab、SmoothSolver 等求解器。
+- `OpenFOAM-v2606/src/OpenFOAM/matrices/LduMatrix/Preconditioners/` 和 `OpenFOAM-v2606/src/OpenFOAM/matrices/LduMatrix/Smoothers/` 分别包含预条件器和平滑器。
+- 其他相关目录包括 `OpenFOAM-v2606/src/OpenFOAM/matrices/schemes/` 和 `OpenFOAM-v2606/src/OpenFOAM/matrices/tolerances/`。
 
 硬约束：
 
 - **函数签名不能改**。实现可以重写，接口不行。
-- 应用代码（`simpleFoam.C` 及头文件）、算例、网格、分区、`fvSolution`、`fvSchemes`、
+- 应用代码（`simpleFoam-submission/simpleFoam.C` 及头文件）、算例、网格、分区、`fvSolution`、`fvSchemes`、
   任何第三方库或 MPI 库，**一律不动**。
-- 官方安装目录只读。被修改的源文件拷贝到 `simpleFoam-submission/matrices/...`，
+- 官方安装目录只读。被修改的源文件按原有子目录结构拷贝到 `simpleFoam-submission/matrices/`，
   然后**编进 app**。
 
 因为真正的实现在 `libOpenFOAM.so` 里，链接时必须带 `-Wl,--export-dynamic`
-（`Make/options` 里已经加好）。它让 app 里的同名符号在加载时覆盖库里的版本。
+（`simpleFoam-submission/Make/options` 里已经加好）。它让 app 里的同名符号在加载时覆盖库里的版本。
 **不加这个标志，代码会编译通过，但改动静默失效** —— 这是本项目最容易踩的坑。
 
 ## 3. 目录结构
@@ -136,15 +136,7 @@ matrices/lduMatrix/lduMatrix/lduMatrixATmul.C   →  lduMatrix::Amul（稀疏矩
    （`exit 126`）。提交时用 `-nl <节点>` 显式点名健康节点。
 6. **登录节点没有外网**，远端什么都下载不了。
 
-## 8. 当前状态
-
-- [x] 基线端到端复现：**0.866 秒/步**，所有容差满足
-- [x] 交付骨架编译通过（`BUILD_OK`，`matrices/…/lduMatrixATmul.C` 参与链接，
-      `--export-dynamic` 生效）
-- [ ] 带覆盖实现的同值验证跑（已排队，集群满载）
-- [ ] 优化迭代
-
-## 9. 相关文档
+## 8. 相关文档
 
 - `contests.md` —— 背景资料（**本地私用，不要外发**，已在 `.gitignore` 中排除）
 - `logs/baseline_20261120_1626.log` —— 200 步完整求解器输出
@@ -153,7 +145,7 @@ matrices/lduMatrix/lduMatrix/lduMatrixATmul.C   →  lduMatrix::Amul（稀疏矩
 - `ONBOARDING.md` —— 新队员上手指南（配 SSH、clone、编译沙箱、提 PR）
 - `RESULTS.md` —— 正式基准成绩表，按 commit 记录
 
-## 10. 协作方式
+## 9. 协作方式
 
 仓库只接受 `OpenFOAM-v2606/src/OpenFOAM/` 内的优化变更。其他目录中的已跟踪文件作为基线保留。`.gitignore` 忽略范围外的新增文件，提交到 `main` 的 PR 必须通过 `OpenFOAM source scope` 检查。第 2 节中的算例与交付限制仍然适用。
 
