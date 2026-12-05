@@ -1,3 +1,11 @@
+# Track new project files only in the OpenFOAM source tree.
+/*
+!/OpenFOAM-v2606/
+/OpenFOAM-v2606/*
+!/OpenFOAM-v2606/src/
+/OpenFOAM-v2606/src/*
+!/OpenFOAM-v2606/src/OpenFOAM/
+
 # macOS metadata and local disk images
 .DS_Store
 ._*

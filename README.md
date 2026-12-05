@@ -155,12 +155,24 @@ matrices/lduMatrix/lduMatrix/lduMatrixATmul.C   →  lduMatrix::Amul（稀疏矩
 
 ## 10. 协作方式
 
-代码走 git，实验一个人跑：
+仓库只接受 `OpenFOAM-v2606/src/OpenFOAM/` 内的优化变更。其他目录中的已跟踪文件作为基线保留。`.gitignore` 忽略范围外的新增文件，提交到 `main` 的 PR 必须通过 `OpenFOAM source scope` 检查。第 2 节中的算例与交付限制仍然适用。
+
+**每个新的优化方向都从最新的 `origin/main` 开一个独立分支**。使用 `opt/<方向>` 命名。同一方向的后续迭代留在原分支，完成后向 `main` 提 PR。
+
+```bash
+git fetch origin
+git switch -c opt/amul-prefetch origin/main
+```
+
+提交信息使用 `type(scope): summary` 格式。每次提交聚焦一个可验证的改动，标题写清动作和对象，正文按需记录动机与验证结果。
+
+- `perf(ldu): prefetch neighbour coefficients in Amul`
+- `fix(gamg): preserve residual convergence`
+- `test(ldu): cover asymmetric matrix multiplication`
 
 ```
 个人分支 ──PR──> main ──组长──> push.sh ──> 集群 ──> run.sh ──> RESULTS.md
 ```
 
 只有组长在集群上跑 576 核作业，避免三个人共用帐号时互相覆盖工作目录和二进制。
-细节见 `CONTRIBUTING.md`。
 
